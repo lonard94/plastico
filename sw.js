@@ -1,8 +1,8 @@
 // Il guscio resta in memoria; i plastici stanno solo nella cache 'plastici' del telefono.
-const G='guscio-1',F=['./','manifest.webmanifest','icona-180.png','icona-192.png','icona-512.png'];
+const G='guscio-2',F=['./','manifest.webmanifest','icona-blocco-180.png','icona-blocco-192.png','icona-blocco-512.png','blocco.jpg','plex-400.woff2','plex-600.woff2'];
 // Il plastico aperto non puo' contattare altri siti
 const CSP="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; form-action 'none'";
-self.addEventListener('install',e=>e.waitUntil(caches.open(G).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
+self.addEventListener('install',e=>e.waitUntil(caches.open(G).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(K=>Promise.all(K.filter(k=>k.startsWith('guscio-')&&k!==G).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url),base=new URL('./',self.location).href;

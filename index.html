@@ -1,66 +1,118 @@
 <!doctype html>
 <html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#22282c">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#14191c">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Plastico">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
-<title>Plastico</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icona-180.png"><link rel="icon" href="icona-192.png">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Plastico</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icona-blocco-180.png"><link rel="icon" href="icona-blocco-192.png">
 <style>
+@font-face{font-family:Plex;font-weight:400;src:url(plex-400.woff2) format('woff2')}
+@font-face{font-family:Plex;font-weight:600;src:url(plex-600.woff2) format('woff2')}
+:root{--fondo:#14191c;--tavolo:#2e3539;--carta:#e9e3d3;--oro:#e3b04a;--testo:#f7f3e8;--bordo:max(20px,env(safe-area-inset-left))}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;min-height:100vh;background:#22282c;color:#e9e3d3;font:17px/1.45 -apple-system,Roboto,sans-serif;padding:calc(24px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom))}
-main{max-width:560px;margin:auto}h1{font-size:28px;margin:0 0 18px}p{margin:0 0 14px}ol{padding-left:22px;margin:0 0 14px}li{margin-bottom:8px}
-.riga{display:flex;gap:8px;margin-bottom:10px}button{font:inherit;color:inherit;background:#2e3539;border:1px solid #59605f;border-radius:12px;padding:14px 16px;min-height:52px}
-.apri{flex:1;text-align:left;font-weight:600;min-width:0;overflow-wrap:anywhere}.apri small{display:block;font-weight:400;color:#b9b3a0}
-.pr{width:100%;background:#e9e3d3;color:#171b1e;font-weight:600;margin:8px 0 14px}button:disabled{opacity:.5}
-#stato{min-height:1.5em}.nota{color:#b9b3a0;font-size:15px}
-</style></head><body><main>
-<h1>Plastico</h1>
-<section id="ios" hidden><p><b>Prima installa l'app sull'iPhone:</b></p><ol><li>tocca l'icona del menu accanto all'indirizzo (oppure «…») e poi <b>Condividi</b>;</li><li>tocca <b>Visualizza altro</b> e scegli <b>Aggiungi alla schermata Home</b>;</li><li>chiudi questa pagina e apri <b>Plastico</b> dalla Home.</li></ol></section>
-<section id="app" hidden>
-<div id="lista"></div>
-<button id="inst" class="pr" hidden>Installa l'app</button>
-<button id="agg" class="pr" disabled>Aggiungi un plastico</button><input id="file" type="file" hidden>
-<p id="stato" role="status" aria-live="polite">Preparazione…</p>
-<p class="nota">Salva sul telefono il file .html del plastico che hai ricevuto, poi aggiungilo qui. Resta solo su questo telefono e si apre senza Internet. Per aggiornarlo, aggiungi il nuovo file con lo stesso nome.</p>
-</section></main>
+html{background:var(--fondo)}
+body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;background:var(--fondo);color:var(--testo);font:400 18px/1.4 Plex,sans-serif;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--oro);outline-offset:-5px}
+#lista{flex:1;min-height:0;display:flex;flex-direction:column;overflow-y:auto}
+.p{position:relative;flex:1 0 210px;overflow:hidden;background:var(--tavolo) center/cover}
+.p img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.p .apri{position:absolute;inset:0;width:100%;text-align:left;display:flex;align-items:flex-end;padding:20px var(--bordo) 14px;background:linear-gradient(transparent 35%,rgba(12,16,18,.78))}
+.p .apri:active{background:rgba(12,16,18,.45)}
+.nome{font-weight:600;font-size:clamp(34px,10.5vw,52px);line-height:1;letter-spacing:-.01em;overflow-wrap:anywhere}
+.togli{position:absolute;right:var(--bordo);bottom:14px;background:var(--testo);color:#8d2417;font-weight:600;padding:0 18px;height:48px;border-radius:24px}
+.modifica .apri{pointer-events:none;padding-right:140px}.modifica .nome{font-size:28px}
+#barra{padding:14px var(--bordo) calc(14px + env(safe-area-inset-bottom))}
+#stato{margin:0 0 10px}#stato:empty{display:none}
+.tasti{display:flex;align-items:center;gap:22px}
+.pr{flex:1;height:54px;border-radius:27px;background:var(--carta);color:var(--fondo);font-weight:600;font-size:19px}
+.pr:active{background:var(--oro)}.pr:disabled{opacity:.5}
+#mod{height:54px;font-weight:600}
+.intro{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;overflow-y:auto;background:url(blocco.jpg) top/100% auto no-repeat var(--fondo);padding-top:34vh}
+#ios{background-position:50% -44px}
+.testo{padding:64px var(--bordo) 10px;background:linear-gradient(transparent,var(--fondo) 60px)}
+h1{font-weight:600;font-size:clamp(52px,16vw,76px);line-height:.95;letter-spacing:-.02em;margin:0 0 14px}
+.testo p{margin:0 0 14px;max-width:34em}ol{list-style:none;margin:0 0 calc(18px + env(safe-area-inset-bottom));padding:0;counter-reset:n;max-width:34em}
+li{counter-increment:n;padding:12px 0 12px 38px;position:relative;border-top:1px solid rgba(233,227,211,.2)}
+li::before{content:counter(n);position:absolute;left:4px;font-weight:600;color:var(--oro)}
+b{font-weight:600;color:var(--oro)}
+@media(orientation:landscape) and (max-height:500px){#lista{flex-direction:row}.p{flex:1 0 240px}.intro{padding-top:0}}
+</style></head><body>
+<section id="ios" class="intro" hidden><div class="testo"><h1>Plastico</h1><p>Installa l'app: poi funziona anche senza Internet.</p>
+<ol><li>Tocca l'icona del menu accanto all'indirizzo (oppure «…») e poi <b>Condividi</b>.</li><li>Tocca <b>Visualizza altro</b> e scegli <b>Aggiungi alla schermata Home</b>.</li><li>Chiudi questa pagina e apri <b>Plastico</b> dalla Home.</li></ol></div></section>
+<section id="vuoto" class="intro" hidden><div class="testo"><h1>Plastico</h1><p>Salva sul telefono il file .html che hai ricevuto, poi aggiungilo qui. Resta solo su questo telefono e si apre senza Internet.</p></div></section>
+<main id="lista" aria-label="Plastici" hidden></main>
+<footer id="barra" hidden><p id="stato" role="status" aria-live="polite"></p>
+<div class="tasti"><button id="agg" class="pr" disabled>Aggiungi un plastico</button><button id="inst" hidden>Installa</button><button id="mod" aria-pressed="false" hidden>Modifica</button></div>
+<input id="file" type="file" hidden></footer>
 <script>
-const $=i=>document.getElementById(i),C='plastici',dice=t=>$('stato').textContent=t;
+const $=i=>document.getElementById(i),C='plastici',K='copertine',dice=t=>$('stato').textContent=t;
 const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const casa=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
-const mb=n=>Math.round(n/1e6)+' MB';
-async function elenco(){
-  const c=await caches.open(C),L=[];
-  for(const k of await c.keys()){const r=await c.match(k);L.push({u:k.url,n:decodeURIComponent(r.headers.get('X-Nome')),b:+r.headers.get('X-Byte')});}
-  L.sort((a,b)=>a.n.localeCompare(b.n));$('lista').replaceChildren(...L.map(p=>{
-    const d=document.createElement('div'),a=document.createElement('button'),x=document.createElement('button'),s=document.createElement('small');
-    d.className='riga';a.className='apri';a.textContent=p.n;s.textContent=mb(p.b);a.append(s);a.onclick=()=>{a.disabled=true;dice('Apertura…');location.href=p.u;};
-    x.textContent='Rimuovi';x.setAttribute('aria-label','Rimuovi '+p.n);x.onclick=async()=>{if(confirm('Rimuovere «'+p.n+'» da questo telefono?')){await c.delete(p.u);await elenco();dice('Rimosso.');}};
-    d.append(a,x);return d;}));return L;
+const breve=n=>n.replace(/^plastico[\s_]+/i,'').replace(/[\s_]+3d$/i,'').replace(/_/g,' ')||n;
+let occupato=false,url=[];
+// La copertina e' la foto aerea contenuta nel plastico: si crea sul telefono e non esce da qui
+async function copertina(blob){
+  const S='"o":"data:image/jpeg;base64,',P=4<<20,leggi=async(a,b)=>new TextDecoder('latin1').decode(await blob.slice(a,b).arrayBuffer());
+  let i=-1;for(let a=0;a<blob.size&&i<0;a+=P){const q=(await leggi(a,a+P+S.length)).indexOf(S);if(q>=0)i=a+q+S.length;}
+  if(i<0)return null;
+  let t='',f=-1;for(let a=i;a<blob.size&&f<0&&t.length<4e7;a+=P){const q=await leggi(a,a+P);f=q.indexOf('"');t+=f<0?q:q.slice(0,f);}
+  if(f<0)return null;
+  const im=new Image(),u=URL.createObjectURL(await(await fetch('data:image/jpeg;base64,'+t)).blob());t='';
+  try{im.src=u;await im.decode();const c=document.createElement('canvas');c.width=1200;c.height=Math.round(1200*im.naturalHeight/im.naturalWidth);
+    const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);
+    return await new Promise(ok=>c.toBlob(ok,'image/jpeg',.85));}finally{URL.revokeObjectURL(u);}
 }
+async function faiCopertina(u,blob){let j=null;try{j=await copertina(blob);}catch(e){}
+  await(await caches.open(K)).put(u,new Response(j||'',{headers:{'Content-Type':'image/jpeg'}}));return j;}
+async function elenco(){
+  const c=await caches.open(C),k=await caches.open(K),L=[];
+  for(const q of await c.keys()){const r=await c.match(q);L.push({u:q.url,n:decodeURIComponent(r.headers.get('X-Nome'))});}
+  L.sort((a,b)=>breve(a.n).localeCompare(breve(b.n),'it'));url.forEach(URL.revokeObjectURL);url=[];
+  $('lista').replaceChildren(...L.map(p=>{
+    const d=document.createElement('article'),a=document.createElement('button'),n=document.createElement('span'),x=document.createElement('button');
+    d.className='p';a.className='apri';n.className='nome';n.textContent=breve(p.n);a.append(n);a.setAttribute('aria-label','Apri '+breve(p.n));
+    a.onclick=()=>{n.textContent='Apertura…';location.href=p.u;};
+    x.className='togli';x.textContent='Rimuovi';x.setAttribute('aria-label','Rimuovi '+breve(p.n));x.hidden=!modo;
+    x.onclick=async()=>{if(confirm('Rimuovere «'+breve(p.n)+'» da questo telefono?')){await c.delete(p.u);await k.delete(p.u);await elenco();dice(breve(p.n)+' rimosso.');}};
+    d.append(a,x);
+    (async()=>{let r=await k.match(p.u),j=r?await r.blob():await faiCopertina(p.u,await(await c.match(p.u)).blob());
+      if(j&&j.size){const im=new Image(),o=URL.createObjectURL(j);url.push(o);im.alt='';im.src=o;d.prepend(im);}else d.style.backgroundImage='url(blocco.jpg)';})();
+    return d;}));
+  const v=!L.length;if(v&&modo)cambia(false);$('vuoto').hidden=!v;$('lista').hidden=v;$('mod').hidden=v;return L;
+}
+let modo=false;
+function cambia(m){modo=m;$('lista').classList.toggle('modifica',m);document.querySelectorAll('.togli').forEach(b=>b.hidden=!m);
+  document.querySelectorAll('.apri').forEach(b=>b.tabIndex=m?-1:0);$('mod').textContent=m?'Fine':'Modifica';$('mod').setAttribute('aria-pressed',m);
+  dice(m?'Per aggiornare un plastico, aggiungi il nuovo file con lo stesso nome.':'');}
+$('mod').onclick=()=>cambia(!modo);
 $('agg').onclick=()=>$('file').click();
 $('file').onchange=async()=>{
-  const f=$('file').files[0];if(!f)return;$('agg').disabled=true;
+  const f=$('file').files[0];if(!f)return;$('agg').disabled=occupato=true;
   try{
     const testa=await f.slice(0,4096).text();
-    if(!/\.html?$/i.test(f.name)||!/<html/i.test(testa)){dice('Questo non è un file di plastico: serve il file .html.');return;}
+    if(!/\.html?$/i.test(f.name)||!/<html/i.test(testa)){dice('Questo non è un plastico: scegli il file .html che hai ricevuto.');return;}
     const n=f.name.replace(/\.html?$/i,'').replace(/\s*\(\d+\)$/,'').normalize('NFC').trim(),u=new URL('p/'+encodeURIComponent(n)+'.html',location.href).href;
-    dice('Salvataggio di '+mb(f.size)+'…');
+    dice('Aggiunta di '+breve(n)+'…');
     const c=await caches.open(C),gia=!!await c.match(u);
     await c.put(u,new Response(f,{headers:{'Content-Type':'text/html; charset=utf-8','X-Nome':encodeURIComponent(n),'X-Byte':String(f.size)}}));
-    const sicuro=navigator.storage&&navigator.storage.persist?await navigator.storage.persist():false;
-    await elenco();dice((gia?'Aggiornato':'Aggiunto')+': ora si apre anche senza Internet.'+(sicuro?'':' Conserva comunque il file originale.'));
-  }catch(e){dice(e.name==='QuotaExceededError'?'Spazio insufficiente sul telefono.':'Non salvato: '+e.message);}
-  finally{$('file').value='';$('agg').disabled=false;}
+    await faiCopertina(u,f);
+    if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist();
+    if(modo)cambia(false);await elenco();dice(breve(n)+(gia?' aggiornato.':' aggiunto. Si apre anche senza Internet.'));
+  }catch(e){dice(e.name==='QuotaExceededError'?'Spazio insufficiente: libera memoria sul telefono e riprova.':'Plastico non aggiunto: '+e.message);}
+  finally{$('file').value='';$('agg').disabled=occupato=false;}
 };
 let invito;addEventListener('beforeinstallprompt',e=>{e.preventDefault();invito=e;$('inst').hidden=false;});
 $('inst').onclick=async()=>{invito.prompt();await invito.userChoice;$('inst').hidden=true;};
 addEventListener('pageshow',e=>{if(e.persisted){elenco();dice('');}});
 (async()=>{
-  if(ios&&!casa){$('ios').hidden=false;if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');return;}
-  $('app').hidden=false;
-  if(!('serviceWorker'in navigator)||!window.caches){dice('Questo browser non può salvare il plastico. Usa Safari su iPhone o Chrome su Android.');return;}
-  try{await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
-    if(!navigator.serviceWorker.controller)await new Promise(ok=>navigator.serviceWorker.addEventListener('controllerchange',ok,{once:true}));
-    await elenco();$('agg').disabled=false;dice('');}catch(e){dice('Avvio non riuscito: '+e.message);}
+  const sw=navigator.serviceWorker,prima=sw&&sw.controller;
+  if(ios&&!casa){$('ios').hidden=false;if(sw)sw.register('sw.js');return;}
+  $('barra').hidden=false;
+  if(!sw||!window.caches){$('vuoto').hidden=false;dice('Questo browser non può salvare il plastico. Usa Safari su iPhone o Chrome su Android.');return;}
+  if(prima)sw.addEventListener('controllerchange',()=>{if(!occupato)location.reload();});
+  try{await sw.register('sw.js');await sw.ready;
+    if(!sw.controller)await new Promise(ok=>sw.addEventListener('controllerchange',ok,{once:true}));
+    await elenco();$('agg').disabled=false;}catch(e){$('vuoto').hidden=false;dice('Avvio non riuscito: '+e.message);}
 })();
 </script></body></html>
