@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Plastico</title>
+<style>html{background:#14191c}</style></head><body><script>
+// Quando cambia il tema o lo schermo, Android ricarica la pagina saltando la memoria del telefono e arriva qui,
+// perché i plastici non stanno su Internet. Si richiama la stessa pagina, che questa volta arriva dalla memoria.
+(function(){
+  var base='/'+location.pathname.split('/')[1]+'/';
+  if(location.pathname.indexOf(base+'p/')!==0){location.replace(base);return;}
+  var k='riprova '+location.pathname,prima=+sessionStorage.getItem(k)||0;
+  if(Date.now()-prima<20000){location.replace(base);return;}   // già riprovato: si torna all'elenco
+  sessionStorage.setItem(k,Date.now());location.replace(location.href);
+})();
+</script></body></html>

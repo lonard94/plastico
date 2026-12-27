@@ -11,6 +11,7 @@
 :root{--fondo:#14191c;--tavolo:#2e3539;--carta:#e9e3d3;--oro:#e3b04a;--testo:#f7f3e8;--bordo:max(20px,env(safe-area-inset-left))}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html{background:var(--fondo)}
+.android,.android body{height:100%}
 body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;background:var(--fondo);color:var(--testo);font:400 18px/1.4 Plex,sans-serif;-webkit-text-size-adjust:100%}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:3px solid var(--oro);outline-offset:-5px}
@@ -49,6 +50,8 @@ b{font-weight:600;color:var(--oro)}
 const $=i=>document.getElementById(i),C='plastici',K='copertine',dice=t=>$('stato').textContent=t;
 const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const casa=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+// su Android l'elenco a volte restava più alto dello schermo dopo essere tornati indietro
+if(/Android/.test(navigator.userAgent))document.documentElement.classList.add('android');
 const breve=n=>n.replace(/^plastico[\s_]+/i,'').replace(/[\s_]+3d$/i,'').replace(/_/g,' ')||n;
 // Lo stesso plastico scritto in altro modo (con «_», o con « (1)» e « 2» delle copie) resta un plastico solo
 const pulito=s=>s.replace(/\.html?$/i,'').replace(/_/g,' ').replace(/\s*\(\d+\)$/,'').replace(/( 3d) \d+$/i,'$1').normalize('NFC').trim();
@@ -116,7 +119,7 @@ addEventListener('pageshow',e=>{if(e.persisted){elenco();dice('');}});
   if(!sw||!window.caches){$('vuoto').hidden=false;dice('Questo browser non può salvare il plastico. Usa Safari su iPhone o Chrome su Android.');return;}
   if(prima)sw.addEventListener('controllerchange',()=>{if(!occupato)location.reload();});
   try{await sw.register('sw.js');await sw.ready;
-    if(!sw.controller)await new Promise(ok=>sw.addEventListener('controllerchange',ok,{once:true}));
+    if(!sw.controller)await new Promise(ok=>{sw.addEventListener('controllerchange',ok,{once:true});setTimeout(ok,1500);});   // certe ricariche di Android non mandano il segnale
     await elenco();$('agg').disabled=false;}catch(e){$('vuoto').hidden=false;dice('Avvio non riuscito: '+e.message);}
 })();
 </script></body></html>
