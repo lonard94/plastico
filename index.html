@@ -50,6 +50,8 @@ const $=i=>document.getElementById(i),C='plastici',K='copertine',dice=t=>$('stat
 const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const casa=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 const breve=n=>n.replace(/^plastico[\s_]+/i,'').replace(/[\s_]+3d$/i,'').replace(/_/g,' ')||n;
+// Lo stesso plastico scritto in altro modo (con «_», o con « (1)» e « 2» delle copie) resta un plastico solo
+const pulito=s=>s.replace(/\.html?$/i,'').replace(/_/g,' ').replace(/\s*\(\d+\)$/,'').replace(/( 3d) \d+$/i,'$1').normalize('NFC').trim();
 let occupato=false,url=[];
 // La copertina e' la foto aerea contenuta nel plastico: si crea sul telefono e non esce da qui
 async function copertina(blob){
@@ -92,10 +94,12 @@ $('file').onchange=async()=>{
   try{
     const testa=await f.slice(0,4096).text();
     if(!/\.html?$/i.test(f.name)||!/<html/i.test(testa)){dice('Questo non è un plastico: scegli il file .html che hai ricevuto.');return;}
-    const n=f.name.replace(/\.html?$/i,'').replace(/\s*\(\d+\)$/,'').normalize('NFC').trim(),u=new URL('p/'+encodeURIComponent(n)+'.html',location.href).href;
+    const n=pulito(f.name),u=new URL('p/'+encodeURIComponent(n)+'.html',location.href).href;
     dice('Aggiunta di '+breve(n)+'…');
-    const c=await caches.open(C),gia=!!await c.match(u);
+    const c=await caches.open(C);let gia=!!await c.match(u);
     await c.put(u,new Response(f,{headers:{'Content-Type':'text/html; charset=utf-8','X-Nome':encodeURIComponent(n),'X-Byte':String(f.size)}}));
+    // le schede doppie rimaste da prima se ne vanno
+    for(const q of await c.keys())if(q.url!==u&&pulito(decodeURIComponent((await c.match(q)).headers.get('X-Nome')))===n){await c.delete(q);await(await caches.open(K)).delete(q.url);gia=true;}
     await faiCopertina(u,f);
     if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist();
     if(modo)cambia(false);await elenco();dice(breve(n)+(gia?' aggiornato.':' aggiunto. Si apre anche senza Internet.'));
