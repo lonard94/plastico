@@ -45,7 +45,7 @@ b{font-weight:600;color:var(--oro)}
 <main id="lista" aria-label="Plastici" hidden></main>
 <footer id="barra" hidden><p id="stato" role="status" aria-live="polite"></p>
 <div class="tasti"><button id="agg" class="pr" disabled>Aggiungi un plastico</button><button id="inst" hidden>Installa</button><button id="mod" aria-pressed="false" hidden>Modifica</button></div>
-<input id="file" type="file" hidden></footer>
+<input id="file" type="file" accept=".html,.htm,text/html" hidden></footer>
 <script>
 const $=i=>document.getElementById(i),C='plastici',K='copertine',dice=t=>$('stato').textContent=t;
 const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
